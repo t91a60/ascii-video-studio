@@ -24,13 +24,11 @@ import sys
 import tempfile
 import threading
 import warnings
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, fields
 from fractions import Fraction
-from typing import Callable
 
 import numpy as np
-import PIL
 from PIL import Image, ImageSequence
 
 from asciirender import MAX_FONT_SIZE, Frame, Renderer, State, Style, load_font
@@ -849,7 +847,7 @@ def export(
                 log(f"  {n} frames")
         if progress is not None:
             progress(n, n, "save")
-        for sink, (_, out) in zip(sinks, outputs):
+        for sink, (_, out) in zip(sinks, outputs, strict=True):
             if cancel is not None and cancel():
                 raise Cancelled
             sink.close()
@@ -1114,21 +1112,8 @@ def selftest() -> int:
     return 0
 
 
-def pillow_warning() -> str:
-    """Pillow < 13 has published security fixes it lacks (13 needs Python 3.11+)."""
-    major = int(PIL.__version__.split(".")[0])
-    if major >= 13:
-        return ""
-    return (
-        f"warning: Pillow {PIL.__version__} has known security issues fixed in Pillow 13, which needs Python 3.11+. "
-        "Only convert files you trust, or reinstall with a newer Python."
-    )
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     a = parse_args(argv)
-    if pillow_warning():
-        print(pillow_warning(), file=sys.stderr, flush=True)
     if a.selftest:
         return selftest()
     failed = 0

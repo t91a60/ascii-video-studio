@@ -11,9 +11,8 @@ Usage (from the repo root, or anywhere — the script locates the root itself):
     python scripts/lock.py --check      # exit 1 if a lock is stale (CI / pre-commit)
     python scripts/lock.py --upgrade --check
 
-Locks target Windows + Linux (and other wheels published on PyPI) and Python 3.9+,
-forking versions with environment markers where needed (Pillow, numpy, imageio-ffmpeg).
-Python 3.11+ is the recommended runtime because it is the one that gets Pillow 13.
+Locks target Windows + Linux (and other wheels published on PyPI) and Python 3.11+,
+forking versions with environment markers where needed (numpy, imageio-ffmpeg).
 """
 
 from __future__ import annotations
@@ -39,9 +38,8 @@ LOCKS: tuple[tuple[str, str], ...] = (
     ("requirements-build.in", "requirements-build.txt"),
 )
 
-# Compile for 3.9 so the resolver keeps a 3.9-compatible fork; --universal then
-# adds 3.10 / 3.11 / 3.12+ forks (e.g. Pillow 13 only on 3.11+).
-PYTHON_VERSION = "3.9"
+# Compile against the oldest supported Python so --universal can still fork newer ones.
+PYTHON_VERSION = "3.11"
 CUSTOM_COMMAND = "python scripts/lock.py"
 
 
@@ -65,7 +63,7 @@ def detect_compiler() -> list[str]:
         # pip-tools can emit universal hashed locks, but cannot fork as cleanly as uv.
         print(
             "warning: `uv` not found; falling back to pip-compile. "
-            "Install uv (https://docs.astral.sh/uv/) for the same Windows+Linux / Py3.9+ forks.",
+            "Install uv (https://docs.astral.sh/uv/) for the same Windows+Linux / Py3.11+ forks.",
             file=sys.stderr,
         )
         return [

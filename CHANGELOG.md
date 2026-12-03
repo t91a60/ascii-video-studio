@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed
+- Minimum Python is now **3.11** (CI: 3.11 / 3.12 / 3.13 on Ubuntu 24.04 and Windows). Pillow is locked at 13.x,
+  which fixes the Dependabot alerts that fired on the old 3.9/3.10 lock forks (11.3 / 12.3).
+- pip is allowed up to 26.x now that Python 3.9 is no longer supported.
+
+### Removed
+- Runtime warning and GUI status when Pillow was older than 13 (that path existed only for Python 3.9/3.10).
+
 ## [1.0.1] - 2026-12-03
 
 ### Added

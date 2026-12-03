@@ -131,7 +131,7 @@ def test_estimate_runs_spread_over_the_clip():
     runs = av.estimate_runs(150)
     assert [len(r) for r in runs] == [av.ESTIMATE_RUN_LENGTH] * av.ESTIMATE_RUNS
     assert runs[0].start == 0 and runs[-1].stop == 150
-    assert all(a.stop <= b.start for a, b in zip(runs, runs[1:]))
+    assert all(a.stop <= b.start for a, b in zip(runs, runs[1:], strict=False))
 
 
 def test_headless_renderers_coexist(clip):

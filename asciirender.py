@@ -17,9 +17,8 @@ import os
 import sys
 import time
 from collections import OrderedDict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Callable, Optional
 
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
@@ -39,7 +38,7 @@ FRAME_GLOB = "f_*.png"
 
 # What a scene's rasterize(t) returns: (light, rgb, depth, flying, pid) grids, or None for an empty frame.
 Frame = tuple  # of np.ndarray
-Rasterizer = Callable[[float], Optional[Frame]]
+Rasterizer = Callable[[float], Frame | None]
 
 
 def smooth(a: float, b: float, x):
@@ -376,7 +375,7 @@ class Renderer:
                 cache.move_to_end(k)
             else:
                 cache[k] = self._paint(k)
-        blits = [(cache[k], self.places[i]) for k, i in zip(wanted.tolist(), flat.tolist())]
+        blits = [(cache[k], self.places[i]) for k, i in zip(wanted.tolist(), flat.tolist(), strict=True)]
         while len(cache) > GLYPH_CACHE_MAX:  # bounded memory (LRU)
             cache.popitem(last=False)
         return blits

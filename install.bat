@@ -1,17 +1,32 @@
 @echo off
-setlocal
+setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 set PYGAME_HIDE_SUPPORT_PROMPT=1
 
 where py >nul 2>&1
 if errorlevel 1 (
-    echo Python launcher "py" was not found. Install Python 3.9 or newer from https://www.python.org/downloads/
+    echo Python launcher "py" was not found. Install Python 3.11 or newer from https://www.python.org/downloads/
+    goto failed
+)
+
+set "PY="
+for %%V in (3.13 3.12 3.11) do (
+    if "!PY!"=="" (
+        py -%%V -c "import sys" >nul 2>&1
+        if not errorlevel 1 set "PY=py -%%V"
+    )
+)
+if "!PY!"=="" (
+    echo This project requires Python 3.11 or newer.
+    echo The "py" launcher was found, but no Python 3.11, 3.12 or 3.13 is installed.
+    echo Download 3.11+ from https://www.python.org/downloads/ and run this installer again.
+    py -3 -c "import sys; print('  Found instead: Python '+sys.version.split()[0])" 2>nul
     goto failed
 )
 
 if not exist ".venv\Scripts\python.exe" (
-    echo Creating virtual environment in .venv ...
-    py -3 -m venv .venv
+    echo Creating virtual environment in .venv with !PY! ...
+    !PY! -m venv .venv
     if errorlevel 1 goto failed
 )
 set "VPY=.venv\Scripts\python.exe"

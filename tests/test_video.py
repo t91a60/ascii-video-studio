@@ -275,8 +275,7 @@ def test_main_reports_errors_and_continues(gif, tmp_path, capsys):
     assert (tmp_path / "clip_ascii.gif").exists()
 
 
-def test_old_pillow_gets_a_security_warning(monkeypatch):
-    monkeypatch.setattr(av.PIL, "__version__", "11.3.0")
-    assert "security" in av.pillow_warning()
-    monkeypatch.setattr(av.PIL, "__version__", "13.0.0")
-    assert av.pillow_warning() == ""
+def test_pillow_is_13_or_newer():
+    import PIL
+
+    assert int(PIL.__version__.split(".")[0]) >= 13

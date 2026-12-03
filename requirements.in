@@ -2,10 +2,7 @@
 # Regenerate lock files with:  python scripts/lock.py
 numpy>=1.25,<3
 pygame>=2.5,<3
-# Pillow 13 fixes many security issues but needs Python 3.11+; older Pythons get the last Pillow they support.
-Pillow>=13,<14; python_version >= "3.11"
-Pillow>=12.3,<13; python_version == "3.10"
-Pillow>=11.3,<12; python_version < "3.10"
+Pillow>=13,<14
 imageio-ffmpeg>=0.5.1,<1
 # Desktop GUI (ascii_gui.py). "Essentials" = QtCore/Gui/Widgets/Svg only, ~1/3 of the full PySide6 download.
 PySide6-Essentials>=6.8,<7

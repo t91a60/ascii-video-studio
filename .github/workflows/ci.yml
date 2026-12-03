@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-latest]
-        python: ["3.9", "3.12", "3.13"]
+        python: ["3.11", "3.12", "3.13"]
     steps:
       # Pin to the full commit SHA (not a floating tag). SHAs taken from
       # git ls-remote / the GitHub commits API for the version comment.

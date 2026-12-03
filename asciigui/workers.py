@@ -185,7 +185,7 @@ class PreviewTask(Task):
 
             def cells_iter():
                 try:
-                    for cells, orig in zip(cells_src, orig_src):
+                    for cells, orig in zip(cells_src, orig_src, strict=False):
                         decoded.cells.append(cells)
                         decoded.originals.append(orig)
                         yield cells

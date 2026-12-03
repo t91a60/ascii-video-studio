@@ -286,7 +286,7 @@ def rasterize(t, g):
     parts = scene(t)
     if not parts:
         return None
-    pos, nrm, col, ao, fade, flying, pid, glow = [np.concatenate(x) for x in zip(*parts)]
+    pos, nrm, col, ao, fade, flying, pid, glow = [np.concatenate(x) for x in zip(*parts, strict=True)]
     depth = pos[:, 2]
 
     # 1) visibility first: only the winning point of each character cell gets shaded

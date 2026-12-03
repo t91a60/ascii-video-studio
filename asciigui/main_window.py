@@ -156,11 +156,6 @@ class MainWindow(QMainWindow):
         self._update_export_bar()
         if self.preset_warnings:
             QTimer.singleShot(400, self._show_preset_warnings)
-        warning = av.pillow_warning()
-        if warning:
-            self.status_right.setText("⚠ Pillow < 13: only convert files you trust")
-            self.status_right.setToolTip(warning)
-            self.status_right.setProperty("role", "warn")
 
     # ================================================================== layout
     def _build(self) -> None:

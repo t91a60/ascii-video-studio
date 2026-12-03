@@ -3,13 +3,13 @@ name = "ascii-video-studio"
 version = "1.0.1"
 description = "Turn videos and GIFs into animated ASCII art — live preview GUI, presets, GIF/MP4 export"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "C4", "SIM", "UP", "NPY", "RET", "PERF", "I"]

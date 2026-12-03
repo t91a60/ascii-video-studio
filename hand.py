@@ -259,7 +259,8 @@ class Hands:
 
     def curl(self, t, reach):
         moved, turned, tips = self.points.copy(), self.normals.copy(), self.fingertips.copy()
-        for i, ((idx, w, knuckle), (a, b)) in enumerate(zip(self.finger_points, self.finger_pose(t, reach))):
+        fingers = zip(self.finger_points, self.finger_pose(t, reach), strict=True)
+        for i, ((idx, w, knuckle), (a, b)) in enumerate(fingers):
             moved[idx] = bend(self.points[idx] - knuckle, a * w, b * w) + knuckle
             turned[idx] = bend(self.normals[idx], a * w, b * w)
             if i in POINTERS:

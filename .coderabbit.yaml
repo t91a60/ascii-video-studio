@@ -74,7 +74,7 @@ reviews:
         - Thread safety: the headless renderer is guarded by `RENDER_LOCK`; pygame surfaces/fonts must not be shared
           between threads without it. Cooperative cancellation (`cancel` callbacks) must be honoured in long loops.
         - Output must stay byte-identical between the CLI and the GUI for the same settings (tests assert this).
-        - Python 3.9 compatibility (`from __future__ import annotations`, no `match`, no `X | Y` at runtime).
+        - Python 3.11 compatibility (ruff target-version py311).
     - path: "asciigui/**/*.py"
       instructions: |
         PySide6 desktop GUI. Review for:
@@ -102,7 +102,7 @@ reviews:
         - No expression injection: never interpolate `${{ github.event.* }}`, `inputs.*` or branch/PR titles directly
           into `run:` scripts - pass them through `env:` and quote them.
         - Dependencies are installed with `pip install --require-hashes` from the lock files; add `timeout-minutes`.
-        - CI must keep covering Linux and Windows on Python 3.9, 3.12 and 3.13 (job names are required status checks of
+        - CI must keep covering Linux and Windows on Python 3.11, 3.12 and 3.13 (job names are required status checks of
           the `main` ruleset: renaming a job or the matrix means updating that ruleset).
     - path: "**/*.bat"
       instructions: |
@@ -119,7 +119,7 @@ reviews:
     - path: "scripts/**/*.py"
       instructions: |
         Maintenance scripts (lock generation, demo-clip generator). Must be reproducible, non-interactive, and must not
-        reach the network except through the documented tools (`uv` / `pip-compile`). Keep ruff-clean and Python 3.9 compatible.
+        reach the network except through the documented tools (`uv` / `pip-compile`). Keep ruff-clean and Python 3.11 compatible.
     - path: "**/*.md"
       instructions: |
         Documentation is English. Keep README claims truthful and in sync with the code (options, limits, shortcuts,

@@ -7,7 +7,7 @@
 <img src="docs/hero.gif" alt="Animated demo: a rotating sphere, plasma and waves rendered as coloured ASCII art" width="640">
 
 [![CI](https://github.com/t91a60/ascii-video-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/t91a60/ascii-video-studio/actions/workflows/ci.yml)
-![Python 3.9 | 3.12 | 3.13](https://img.shields.io/badge/python-3.9%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
+![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational)
 ![UI: PySide6](https://img.shields.io/badge/GUI-PySide6-41CD52?logo=qt&logoColor=white)
 ![Renderer: pygame](https://img.shields.io/badge/renderer-pygame-yellow)
@@ -53,7 +53,7 @@ The original 3D scenes, rendered by the same engine (`--record` writes PNG frame
 
 ### Windows (no command line needed)
 
-1. Install **Python 3.11+** from <https://www.python.org/downloads/> (3.9+ works, 3.11+ is recommended).
+1. Install **Python 3.11+** from <https://www.python.org/downloads/> (`install.bat` checks the version).
 2. Double-click **`install.bat`** – it creates `.venv`, installs the hash-locked dependencies with
    `pip install --require-hashes` and runs an off-screen self-test of every script.
 3. Double-click **`run_gui.bat`** – the desktop app. You can also drop video files onto `run_gui.bat`.
@@ -143,8 +143,7 @@ python ascii_gui.py --selftest        # off-screen: opens the window, converts a
 | Ctrl+Shift+A | apply look to all files | Z / L | fit ↔ 1:1 / loop |
 | Delete | remove from queue | Ctrl+L / F11 / F1 | log panel / full screen / all shortcuts |
 
-Requires **PySide6** (`PySide6-Essentials`, LGPL; in the runtime locks). Python 3.9+ works (Qt 6.10 on 3.9, 6.12 on
-3.10+), **3.11+ recommended** as for the CLI.
+Requires **PySide6** (`PySide6-Essentials`, LGPL; in the runtime locks) and **Python 3.11+**.
 
 ## 3D scenes (`butterfly.py`, `flower.py`, `hand.py`)
 
@@ -194,8 +193,7 @@ ASCII video this makes files ~4–5× smaller than plain frames. For long or wid
 **Dependencies:** `numpy`, `pygame` (or `pygame-ce`), `Pillow` (GIF/PNG/JPEG/WebP decoding, GIF writing),
 `imageio-ffmpeg` (ships its own ffmpeg binary for MP4/WebM decoding and MP4 writing; no system ffmpeg needed) and,
 for the desktop app only, `PySide6-Essentials`.
-Use **Python 3.11+**: Pillow 13 (needed for its security fixes) has no wheels for 3.9/3.10, where `ascii_video.py`
-prints a warning.
+Requires **Python 3.11+**, which is also the floor for Pillow 13 (security fixes).
 
 **Limits / safety:** input ≤ 500 MB (`--max-file-mb`, hard cap 4096), ≤ 120 s, source frames ≤ 8192×8192 px, output
 ≤ 3840 px per side and ≤ 1.5 GB of palette frames in memory. The file type is detected from its content; video is
@@ -240,7 +238,7 @@ On a Python that has no `pygame` wheel, use `requirements-dev-ce.txt` instead of
 
 Tests run headless (SDL dummy video driver, Qt `offscreen` platform – the GUI tests drive the real window). CI
 (`.github/workflows/ci.yml`) runs ruff, pytest, `ascii_video.py --selftest` and `ascii_gui.py --selftest` on Ubuntu and
-Windows with Python 3.9, 3.12 and 3.13, installing from the hashed locks with `--require-hashes`.
+Windows with Python 3.11, 3.12 and 3.13, installing from the hashed locks with `--require-hashes`.
 
 ## Lock files and supply-chain
 
@@ -258,16 +256,9 @@ pip refuses a file that does not match the lock (a yanked/replaced PyPI artifact
 | `requirements-build.in`   | `requirements-build.txt`    | PyInstaller (for `build.bat`) |
 | `requirements-pip.in`     | `requirements-pip.txt`      | pip itself, so even the pip upgrade is hashed |
 
-Locks are **universal**: one file covers Windows and Linux (and any other wheel on PyPI) and Python 3.9–3.13, because
-the resolver forks versions with markers. The recommended runtime is **Python 3.11+**, which is the one that gets
-Pillow 13 (security fixes). Older versions stay supported with the last Pillow they can install:
-
-| Python    | Pillow | numpy | imageio-ffmpeg | notes |
-| --------- | ------ | ----- | -------------- | ----- |
-| 3.9       | 11.3   | 2.0   | 0.6            | last versions that still ship 3.9 wheels |
-| 3.10      | 12.3   | 2.2   | 0.8            | last Pillow 12 line |
-| 3.11      | 13     | 2.4   | 0.8            | recommended floor |
-| 3.12+     | 13     | 2.5   | 0.8            | current default in CI (3.12 / 3.13) |
+Locks are **universal**: one file covers Windows and Linux (and any other wheel on PyPI) and Python 3.11–3.13. The
+resolver still forks versions with markers where a package publishes different wheels per Python (for example numpy).
+The runtime floor is **Python 3.11+**, which is also the floor for Pillow 13 (security fixes).
 
 After you change a dependency (as the GUI did with `PySide6-Essentials`), edit the relevant `.in` file (usually
 `requirements.in` **and** `requirements-ce.in`, so the pygame-ce fallback stays in sync) and regenerate:

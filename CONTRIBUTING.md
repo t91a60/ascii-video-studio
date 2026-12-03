@@ -15,12 +15,12 @@ pip install --require-hashes --upgrade -r requirements-pip.txt
 pip install --require-hashes -r requirements-dev.txt     # no pygame wheel for your Python? use requirements-dev-ce.txt
 ```
 
-Python 3.11+ is recommended; 3.9+ must keep working (CI runs 3.9, 3.12 and 3.13 on Linux and Windows).
+Python 3.11 or newer is required (CI runs 3.11, 3.12 and 3.13 on Linux and Windows).
 
 ## Before you open a pull request
 
 ```bash
-ruff check . && ruff format --check .      # style (line length 120, Python 3.9 target)
+ruff check . && ruff format --check .      # style (line length 120, Python 3.11 target)
 python -m pytest -q                        # headless: SDL dummy driver + Qt "offscreen"
 python ascii_video.py --selftest
 python ascii_gui.py --selftest
