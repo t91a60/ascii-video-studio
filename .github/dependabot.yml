@@ -1,0 +1,22 @@
+# Weekly, grouped updates for hashed pip locks and pinned GitHub Actions.
+# Dependabot understands SHA-pinned actions and hashed requirements.txt files
+# and will bump both the pin and the version comment together.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
