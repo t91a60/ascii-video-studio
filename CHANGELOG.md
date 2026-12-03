@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- Optional Authenticode signing of the Windows release zip through SignPath Foundation (`release` workflow, artifact
+  configuration in `.signpath/artifact-configuration.xml`). Until the SignPath secret and variables are set, the
+  workflow still publishes an unsigned build. See the README [Code signing policy](README.md#code-signing-policy).
+
 ### Changed
 - Minimum Python is now **3.11** (CI: 3.11 / 3.12 / 3.13 on Ubuntu 24.04 and Windows). Pillow is locked at 13.x,
   which fixes the Dependabot alerts that fired on the old 3.9/3.10 lock forks (11.3 / 12.3).

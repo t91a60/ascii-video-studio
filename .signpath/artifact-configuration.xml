@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the Windows GitHub Release zip
+  (ascii-video-studio-windows-x64.zip). Paste this into the SignPath project
+  (suggested slug: windows-zip) after the Foundation subscription is approved.
+
+  Schema: http://signpath.io/artifact-configuration/v1
+  Docs:   https://docs.signpath.io/artifact-configuration/syntax
+
+  The release workflow uploads this zip with actions/upload-artifact
+  archive: false, so the root element is zip-file (the zip we publish),
+  not an extra wrapper archive.
+
+  Only ascii_gui/ascii_gui.exe is signed. SignPath Foundation terms require
+  signing your own binaries only; Qt, Python, NumPy, pygame and ffmpeg DLLs
+  shipped in the PyInstaller onedir are upstream Open Source and may be
+  included unsigned in the signed package
+  (https://signpath.org/terms.html).
+
+  product-name / product-version / file-version / original-filename are
+  metadata restrictions required for Foundation certificates. The release
+  workflow embeds the same values in the exe via a PyInstaller version file
+  and passes `version` (without the leading "v") as a signing-request
+  parameter.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file
+      path="ascii_gui/ascii_gui.exe"
+      product-name="ASCII Video Studio"
+      product-version="${version}"
+      file-version="${version}"
+      original-filename="ascii_gui.exe">
+      <authenticode-sign
+        description="ASCII Video Studio"
+        description-url="https://github.com/t91a60/ascii-video-studio" />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

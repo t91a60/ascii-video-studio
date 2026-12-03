@@ -59,6 +59,9 @@ The original 3D scenes, rendered by the same engine (`--record` writes PNG frame
 3. Double-click **`run_gui.bat`** – the desktop app. You can also drop video files onto `run_gui.bat`.
 4. Optional: drop videos onto **`run_video.bat`** to get `<name>_ascii.gif` next to each file without opening the GUI, or run
    **`build.bat`** for a standalone `ascii_gui.exe` in `dist\ascii_gui\` (PyInstaller, ~400 MB because of Qt + ffmpeg).
+   Ready-made Windows zips are on the [Releases](https://github.com/t91a60/ascii-video-studio/releases) page. Until a
+   release is Authenticode-signed (see [Code signing policy](#code-signing-policy)), Windows SmartScreen may warn on
+   first start — choose *More info* → *Run anyway*.
 
 ### Linux (macOS should work too, untested)
 
@@ -220,6 +223,42 @@ ASCII Video Studio opens files you give it, so it treats them as untrusted:
   timeout, and Dependabot proposes weekly updates for the locks and the Action pins.
 
 Found a vulnerability? Please report it privately - see [SECURITY.md](SECURITY.md).
+
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/).
+
+Windows release zips from this repository's `release` GitHub Actions workflow can be submitted to SignPath for
+Authenticode signing of `ascii_gui/ascii_gui.exe`. Third-party libraries shipped next to the exe (Qt, Python, NumPy,
+pygame, ffmpeg and others) are left unsigned, as required by the [SignPath Foundation terms](https://signpath.org/terms.html)
+(sign your own binaries only; unsigned upstream Open Source binaries may be included in the signed package).
+
+### Team roles
+
+This is a solo-maintained project. All of the following roles are held by [@t91a60](https://github.com/t91a60):
+
+- **Committers (authors):** people trusted to modify the source code in this repository.
+- **Reviewers:** each change proposed by people who are not committers (for example a pull request) must be reviewed
+  by a team member.
+- **Approvers:** each SignPath signing request must be approved by a team member before a release is signed.
+
+### Privacy statement
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or
+the person installing or operating it.
+
+The application has no network code of its own. Video and GIF decoding uses the ffmpeg binary bundled with
+`imageio-ffmpeg`, restricted to the local `file:` protocol. Third-party libraries keep their own licenses; none of them
+are configured here to send data off the machine.
+
+### Unsigned builds (current releases)
+
+Published Windows zips are unsigned until SignPath Foundation has approved the project and the `SIGNPATH_API_TOKEN`
+secret plus the `SIGNPATH_*` repository variables are set. If Windows shows *Windows protected your PC* (SmartScreen),
+choose *More info* → *Run anyway*. The zip is built by the public `release` workflow from the hash-locked dependencies,
+and the built app's self-test runs before publishing. A SHA-256 file is attached to each release.
 
 
 ## Development

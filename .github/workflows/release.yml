@@ -1,5 +1,10 @@
-# Manual release: builds the Windows desktop app with PyInstaller (from the hash-locked dependencies), runs the app's
-# self-test on the built .exe and publishes a GitHub Release with the zip + its SHA-256.
+# Manual release: builds the Windows desktop app with PyInstaller (from the hash-locked dependencies),
+# runs the app's self-test on the built .exe, optionally submits the zip to SignPath for Authenticode
+# signing, and publishes a GitHub Release with the zip + its SHA-256.
+#
+# Signing runs only when the SIGNPATH_API_TOKEN secret and the SIGNPATH_* repository variables are
+# all set (see the README "Code signing policy" section). Otherwise this workflow publishes the
+# unsigned build, as before, and prints a warning.
 name: release
 on:
   workflow_dispatch:
@@ -7,7 +12,7 @@ on:
       tag:
         description: Tag to create (the notes are read from .github/release-notes/<tag>.md)
         required: true
-        default: v1.0.0
+        default: v1.0.1
 
 permissions:
   contents: read
@@ -17,7 +22,12 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     permissions:
-      contents: write # create the tag and the release
+      contents: write # unsigned fallback publishes the release from this job
+      actions: write # upload the zip as a workflow artifact for SignPath
+    outputs:
+      sign: ${{ steps.decide.outputs.sign }}
+      artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+      version: ${{ steps.version-info.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -31,10 +41,19 @@ jobs:
       - run: python -m pip install --require-hashes --upgrade -r requirements-pip.txt
       - run: "python -m pip install --require-hashes --only-binary=:all: -r requirements.txt"
       - run: "python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt"
+      - name: Write Windows VERSIONINFO from the tag
+        id: version-info
+        env:
+          TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          ver=$(python scripts/write_version_info.py --tag "$TAG" --output file_version_info.txt)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
       - name: Build ascii_gui (onedir, windowed)
         run: >
           python -m PyInstaller --noconfirm --clean --onedir --windowed --name ascii_gui
-          --icon docs\ascii_gui.ico --add-data "asciigui\icon.png;asciigui" --collect-all imageio_ffmpeg ascii_gui.py
+          --icon docs\ascii_gui.ico --version-file file_version_info.txt
+          --add-data "asciigui\icon.png;asciigui" --collect-all imageio_ffmpeg ascii_gui.py
       - name: Self-test the built exe (off-screen)
         env:
           QT_QPA_PLATFORM: offscreen
@@ -42,16 +61,106 @@ jobs:
         run: |
           $p = Start-Process -FilePath "dist\ascii_gui\ascii_gui.exe" -ArgumentList "--selftest" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "ascii_gui.exe --selftest exited with $($p.ExitCode)" }
-      - name: Zip and hash
+      - name: Zip the onedir build
         run: |
           Compress-Archive -Path dist\ascii_gui -DestinationPath ascii-video-studio-windows-x64.zip -CompressionLevel Optimal
-          $h = (Get-FileHash ascii-video-studio-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$h  ascii-video-studio-windows-x64.zip" | Out-File -Encoding ascii ascii-video-studio-windows-x64.zip.sha256
           Get-Item ascii-video-studio-windows-x64.zip | Select-Object Name, Length
-      - name: Create the release
+      - name: Decide whether SignPath signing is configured
+        id: decide
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in SIGNPATH_API_TOKEN SIGNPATH_ORGANIZATION_ID SIGNPATH_PROJECT_SLUG \
+                      SIGNPATH_SIGNING_POLICY_SLUG SIGNPATH_ARTIFACT_CONFIGURATION_SLUG; do
+            if [ -z "${!name}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+            echo "SignPath is configured; the zip will be submitted for signing."
+          else
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SignPath is not configured (missing: ${missing[*]}). Publishing an unsigned build. After SignPath Foundation approves the project, add the SIGNPATH_API_TOKEN secret and the SIGNPATH_* repository variables listed in the README Code signing policy section."
+          fi
+      - name: Upload the unsigned zip for SignPath
+        if: steps.decide.outputs.sign == 'true'
+        id: upload-unsigned
+        # archive: false so SignPath receives our zip directly (root element zip-file).
+        # See https://docs.signpath.io/trusted-build-systems/github
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-windows-x64
+          path: ascii-video-studio-windows-x64.zip
+          if-no-files-found: error
+          archive: false
+          retention-days: 5
+      - name: Hash and publish the unsigned release
+        if: steps.decide.outputs.sign == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: >
-          gh release create $env:TAG ascii-video-studio-windows-x64.zip ascii-video-studio-windows-x64.zip.sha256
-          --target ${{ github.sha }} --title "ASCII Video Studio $env:TAG" --notes-file ".github/release-notes/$env:TAG.md"
+        run: |
+          $h = (Get-FileHash ascii-video-studio-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  ascii-video-studio-windows-x64.zip" | Out-File -Encoding ascii ascii-video-studio-windows-x64.zip.sha256
+          gh release create $env:TAG ascii-video-studio-windows-x64.zip ascii-video-studio-windows-x64.zip.sha256 --target ${{ github.sha }} --title "ASCII Video Studio $env:TAG" --notes-file ".github/release-notes/$env:TAG.md"
+
+  sign:
+    needs: windows
+    if: needs.windows.outputs.sign == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write # create the tag and the release
+      actions: read # SignPath action downloads the workflow artifact
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Submit the zip to SignPath and wait for approval
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ needs.windows.outputs.artifact-id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-for-completion: true
+          # Official terms: every release needs manual approval for signing.
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(needs.windows.outputs.version) }}
+      - name: Re-zip, hash and publish the signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          signed = Path("signed")
+          zip_name = "ascii-video-studio-windows-x64.zip"
+          dest = Path(zip_name)
+          candidates = list(signed.rglob(zip_name))
+          if dest.exists():
+              pass
+          elif candidates:
+              shutil.copyfile(candidates[0], dest)
+          elif (signed / "ascii_gui").is_dir():
+              shutil.make_archive("ascii-video-studio-windows-x64", "zip", root_dir=signed, base_dir="ascii_gui")
+          else:
+              raise SystemExit(f"signed artifact layout not recognized: {sorted(p.as_posix() for p in signed.rglob('*'))}")
+          PY
+          sha256sum ascii-video-studio-windows-x64.zip | awk '{print $1 "  ascii-video-studio-windows-x64.zip"}' > ascii-video-studio-windows-x64.zip.sha256
+          cat ascii-video-studio-windows-x64.zip.sha256
+          gh release create "$TAG" ascii-video-studio-windows-x64.zip ascii-video-studio-windows-x64.zip.sha256 \
+            --target "${{ github.sha }}" --title "ASCII Video Studio $TAG" --notes-file ".github/release-notes/${TAG}.md"
