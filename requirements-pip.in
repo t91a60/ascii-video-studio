@@ -1,3 +1,3 @@
 # pip itself, so installers can upgrade pip with --require-hashes.
 # Human-edited source — regenerate lock files with:  python scripts/lock.py
-pip>=24.2,<26
+pip>=26.2,<27
