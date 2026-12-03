@@ -221,10 +221,12 @@ ASCII Video Studio opens files you give it, so it treats them as untrusted:
 - **Pinned CI.** GitHub Actions are pinned to full commit SHAs, the workflow runs with read-only `contents` permission and a
   timeout, and Dependabot proposes weekly updates for the locks and the Action pins.
 
-Found a vulnerability? Please open an issue **without exploit details** and ask for a private channel.
+Found a vulnerability? Please report it privately - see [SECURITY.md](SECURITY.md).
 
 
 ## Development
+
+Contributions are welcome - see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). The [changelog](CHANGELOG.md) lists every release.
 
 ```
 python -m venv .venv && .venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
