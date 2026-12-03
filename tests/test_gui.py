@@ -1,9 +1,11 @@
 """GUI logic, off-screen (QT_QPA_PLATFORM=offscreen): queue, probing, live preview, export, cancel, overwrite
 protection, presets, drag & drop and saved window state."""
 
+import glob
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 import pytest
@@ -316,10 +318,14 @@ def test_remove_while_exporting(app, window, tmp_path):
 def test_selftest_entry_point():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    pattern = os.path.join(tempfile.gettempdir(), "ascii-gui-selftest-*")
+    before = set(glob.glob(pattern))
     r = subprocess.run([sys.executable, os.path.join(root, "ascii_gui.py"), "--selftest"], env=env,
                        capture_output=True, text=True, timeout=180)  # fmt: skip
     assert r.returncode == 0, r.stderr[-2000:]
     assert "self-test OK" in r.stdout
+    leftover = set(glob.glob(pattern)) - before
+    assert not leftover, leftover
 
 
 def test_no_modal_dialog_left_open(app):

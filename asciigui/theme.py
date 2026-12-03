@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import tempfile
 from functools import lru_cache
@@ -99,9 +100,14 @@ def _arrow_rules() -> str:
     try:
         os.makedirs(folder, exist_ok=True)
         fd, tmp = tempfile.mkstemp(suffix=".svg", dir=folder)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(svg)
-        os.replace(tmp, path)  # atomic: a second instance never reads half a file
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(svg)
+            os.replace(tmp, path)  # atomic: a second instance never reads half a file
+        except OSError:
+            with contextlib.suppress(OSError):
+                os.remove(tmp)
+            raise
     except OSError:
         return ""
     url = path.replace(os.sep, "/")

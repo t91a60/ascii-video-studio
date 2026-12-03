@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -156,9 +157,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.selftest:
         folder = tempfile.mkdtemp(prefix="ascii-gui-selftest-")
-        qs = QSettings(os.path.join(folder, "gui.ini"), QSettings.Format.IniFormat)
-        window = MainWindow(folder, settings=qs)
-        return selftest(window)
+        try:
+            qs = QSettings(os.path.join(folder, "gui.ini"), QSettings.Format.IniFormat)
+            window = MainWindow(folder, settings=qs)
+            return selftest(window)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
     folder = config_dir(args.config_dir)
     setup_logging(folder)
     install_excepthook(folder)

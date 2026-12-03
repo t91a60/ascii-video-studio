@@ -16,6 +16,7 @@ cannot make ffmpeg open URLs, playlists or other files. Decoding is streamed: on
 from __future__ import annotations
 
 import argparse
+import contextlib
 import logging
 import math
 import os
@@ -420,16 +421,25 @@ class Mp4Writer:
         self.size = (size[0] + size[0] % 2, size[1] + size[1] % 2)  # yuv420p needs even sides
         fd, self.tmp = tempfile.mkstemp(suffix=".mp4", dir=os.path.dirname(path))
         os.close(fd)
-        self.gen = imageio_ffmpeg.write_frames(
-            ffmpeg_url(self.tmp),
-            self.size,
-            fps=float(fps),
-            codec="libx264",
-            quality=7,
-            macro_block_size=2,
-            output_params=["-movflags", "+faststart"],
-        )
-        self.gen.send(None)
+        self.gen = None
+        try:
+            self.gen = imageio_ffmpeg.write_frames(
+                ffmpeg_url(self.tmp),
+                self.size,
+                fps=float(fps),
+                codec="libx264",
+                quality=7,
+                macro_block_size=2,
+                output_params=["-movflags", "+faststart"],
+            )
+            self.gen.send(None)
+        except BaseException:
+            if self.gen is not None:
+                with contextlib.suppress(Exception):
+                    self.gen.close()
+            if os.path.exists(self.tmp):
+                os.remove(self.tmp)
+            raise
 
     def add(self, rgb: np.ndarray) -> None:
         h, w = rgb.shape[:2]

@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   which fixes the Dependabot alerts that fired on the old 3.9/3.10 lock forks (11.3 / 12.3).
 - pip is allowed up to 26.x now that Python 3.9 is no longer supported.
 
+### Fixed
+- The GUI `--selftest` no longer leaves a temporary config directory behind in the system temp folder.
+- `Mp4Writer` now deletes its temporary file if FFmpeg fails to start, and the GUI theme icon write cleans up
+  a partial temp file on error.
+
 ### Removed
 - Runtime warning and GUI status when Pillow was older than 13 (that path existed only for Python 3.9/3.10).
 
