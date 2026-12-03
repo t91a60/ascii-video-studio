@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work as documented
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems:** please use [private reporting](https://github.com/t91a60/ascii-video-studio/security/advisories/new) instead.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop app (ASCII Video Studio)
+        - ascii_video.py (CLI)
+        - 3D scenes (butterfly / flower / hand)
+        - install / build / .bat scripts
+        - CI / docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the command line or the GUI settings/preset. Describe the input (format, size, length); do not attach files you do not have the rights to share.
+      placeholder: |
+        1. Open ...
+        2. Set ...
+        3. Click Export
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag, or commit if you run from source (Help › About in the app).
+      placeholder: v1.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it?
+      options:
+        - Release zip (ascii_gui.exe)
+        - From source via install.bat / run_gui.bat
+        - From source with my own Python
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version (if from source)
+      placeholder: "3.12.4"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Log panel in the app (Ctrl+L) or `ascii_gui.log` in the config folder, or the console output.
+      render: text
