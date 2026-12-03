@@ -18,4 +18,10 @@ bootloader exception) is used only for the optional `build.bat`.
 
 ## Project license
 
-The project itself has **no license yet** (TBD) -- the author still has to choose one.
+The project is licensed under the [GNU General Public License v3.0 or later](../LICENSE)
+([SPDX: GPL-3.0-or-later](https://spdx.org/licenses/GPL-3.0-or-later.html)).
+
+The third-party libraries listed above keep their own licenses. They are compatible with GPL-3.0-or-later as used
+here: LGPL libraries may be linked, BSD/MIT/HPND components may be used, and a GPL or LGPL build of ffmpeg shipped
+by imageio-ffmpeg is compatible. Redistributors of a built app must also follow those licenses (in particular the
+Qt / PySide6 LGPL terms). PyInstaller is used only for the optional Windows build (`build.bat` / the release workflow).

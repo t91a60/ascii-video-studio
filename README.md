@@ -12,7 +12,7 @@
 ![UI: PySide6](https://img.shields.io/badge/GUI-PySide6-41CD52?logo=qt&logoColor=white)
 ![Renderer: pygame](https://img.shields.io/badge/renderer-pygame-yellow)
 ![Deps: hash-locked](https://img.shields.io/badge/deps-hash--locked-success)
-![License: TBD](https://img.shields.io/badge/license-TBD-lightgrey)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 </div>
 
@@ -315,5 +315,14 @@ tag. `.github/dependabot.yml` asks Dependabot to group weekly updates for pip lo
 
 ## License
 
-**No license has been chosen yet (TBD).** Until a `LICENSE` file is added, all rights are reserved by the author; the
-third-party libraries above keep their own licenses.
+ASCII Video Studio is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE) as published by the Free Software Foundation, either **version 3 of the License,
+or (at your option) any later version** ([SPDX: GPL-3.0-or-later](https://spdx.org/licenses/GPL-3.0-or-later.html)).
+The full, official license text is in [`LICENSE`](LICENSE).
+
+Third-party libraries keep their own licenses and are **compatible** with GPL-3.0-or-later as used here:
+pygame / pygame-ce (LGPL-2.1), PySide6-Essentials / Qt (LGPL-3.0), NumPy (BSD-3-Clause), Pillow (MIT-CMU / HPND),
+and imageio-ffmpeg (BSD-2-Clause; it ships an ffmpeg binary that may be an LGPL or a GPL build — both are compatible).
+Anyone redistributing a built app must also follow those licenses (including the Qt / PySide6 LGPL terms).
+PyInstaller (GPL-2.0 with the bootloader exception) is used only for the optional Windows build, not at runtime.
+Details are in [`docs/CREDITS.md`](docs/CREDITS.md).
