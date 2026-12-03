@@ -1,0 +1,31 @@
+# One-off: the binary assets were uploaded as base64 text (.bootstrap/*.b64) because the upload channel only handles text.
+# This workflow decodes them to their real paths, verifies SHA-256, commits them and removes the staging files.
+name: bootstrap-binaries
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Decode, verify, commit
+        run: |
+          set -euo pipefail
+          for f in .bootstrap/*.b64; do
+            name=$(basename "$f" .b64)
+            dest=$(echo "$name" | sed 's#__#/#g')
+            mkdir -p "$(dirname "$dest")"
+            base64 -d "$f" > "$dest"
+          done
+          sha256sum -c .bootstrap/SHA256SUMS
+          git rm -rq .bootstrap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: add binary assets (hero GIF, screenshots, icons) decoded from base64 staging files"
+          git push
