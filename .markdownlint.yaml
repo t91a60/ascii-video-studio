@@ -1,0 +1,9 @@
+# Used by markdownlint (locally and by CodeRabbit). The README is a landing page with HTML, badges and long table rows.
+default: true
+MD013: false # line length
+MD033: false # inline HTML (hero image, centered header)
+MD041: false # first line heading (README starts with <div>)
+MD036: false # emphasis used as heading
+MD024:
+  siblings_only: true
+MD060: false

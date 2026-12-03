@@ -1,0 +1,227 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit configuration for ASCII Video Studio.
+# Schema: https://coderabbit.ai/integrations/schema.v2.json  |  Docs: https://docs.coderabbit.ai/reference/configuration
+# Validated against schema.v2.json (see CONTRIBUTING.md > "Validating .coderabbit.yaml").
+
+# Review language. The repo, code and docs are English, so reviews are English too.
+# Prefer Polish comments? Change to `pl-PL` (any other supported locale works as well).
+language: en-US
+
+tone_instructions: >-
+  Be direct and concrete. Prefer a short explanation plus a minimal fix over long essays.
+  Flag real bugs, races, crashes and security issues first; keep style remarks brief.
+
+early_access: false
+enable_free_tier: true
+
+reviews:
+  # "assertive" on purpose: this is a one-person project with no human reviewer, and it combines threaded Qt code,
+  # untrusted media decoding and a hardened supply chain, so the extra (more nitpicky) feedback is worth the noise.
+  # Too chatty? Switch to `chill` (default) or `quiet`.
+  profile: assertive
+
+  # CodeRabbit posts "Request changes" while it has unresolved major findings and approves once they are addressed.
+  # It never deadlocks the solo maintainer: the `main` ruleset needs 0 approvals and admins can bypass.
+  request_changes_workflow: true
+
+  high_level_summary: true
+  high_level_summary_in_walkthrough: false
+  review_status: true
+  review_details: false
+  commit_status: true
+  fail_commit_status: false
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: true
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: true
+  auto_apply_labels: false
+  suggested_reviewers: false # solo repo, CODEOWNERS already requests @t91a60
+  auto_assign_reviewers: false
+  poem: false
+  enable_prompt_for_ai_agents: true
+  abort_on_close: true
+
+  # Files CodeRabbit does not review. Lock files are generated (`python scripts/lock.py`), binaries/images are not reviewable.
+  path_filters:
+    - "!requirements*.txt" # generated, hash-locked; review the matching requirements*.in instead
+    - "!LICENSE"
+    - "!**/*.png"
+    - "!**/*.gif"
+    - "!**/*.ico"
+    - "!**/*.mp4"
+    - "!docs/screenshots/**"
+    - "!.github/release-notes/**"
+    - "!**/__pycache__/**"
+    - "!.pytest_cache/**"
+    - "!.ruff_cache/**"
+
+  path_instructions:
+    - path: "{asciirender.py,ascii_video.py,ascii_gui.py,butterfly.py,flower.py,hand.py}"
+      instructions: |
+        Core rendering / conversion pipeline (pygame + numpy + Pillow + bundled ffmpeg). Review for:
+        - Input validation and security of media decoding: file type is detected from content, size/duration/dimension
+          limits stay enforced, ffmpeg is run with a forced demuxer, `-protocol_whitelist file`, an argument list and
+          never `shell=True` / `os.system` / string-built commands. No `eval`, `exec`, `pickle`, or unsafe YAML/JSON loading.
+        - Output safety: files are written to a temp file and moved into place, an existing file is never overwritten
+          without an explicit flag, paths are checked (glob metacharacters, symlinks, the input must never be overwritten).
+        - numpy performance: avoid per-pixel Python loops and needless copies/astype round-trips in per-frame code,
+          prefer vectorised ops and preallocated buffers, watch memory (frame caches are bounded).
+        - Thread safety: the headless renderer is guarded by `RENDER_LOCK`; pygame surfaces/fonts must not be shared
+          between threads without it. Cooperative cancellation (`cancel` callbacks) must be honoured in long loops.
+        - Output must stay byte-identical between the CLI and the GUI for the same settings (tests assert this).
+        - Python 3.9 compatibility (`from __future__ import annotations`, no `match`, no `X | Y` at runtime).
+    - path: "asciigui/**/*.py"
+      instructions: |
+        PySide6 desktop GUI. Review for:
+        - Qt thread safety: widgets and QPixmap/QImage-backed GUI objects are touched only on the GUI thread; workers
+          (`QThreadPool` / `QRunnable`) communicate through signals/queued connections only and never mutate shared
+          state without a lock. Check for races on cancel/retry, stale results arriving after a newer request, and
+          signal connections that leak or fire after a widget is deleted.
+        - The window must never freeze: no blocking I/O, decoding or rendering on the GUI thread; debounce expensive updates.
+        - User-supplied data is untrusted: presets JSON (types, ranges, unknown keys, size caps, atomic writes),
+          dropped file paths, font files. Errors surface as short dialogs, details in the log, never raw tracebacks.
+        - HiDPI/theme consistency (`theme.py`), keyboard shortcuts documented in README, and no hard-coded absolute paths.
+        - PySide6-Essentials only (QtCore/QtGui/QtWidgets/QtSvg): flag imports from modules that are not in Essentials.
+    - path: "tests/**/*.py"
+      instructions: |
+        pytest suite (runs headless: SDL dummy driver, Qt `offscreen`). Tests must be deterministic, fast, independent
+        of the network and the current working directory, use `tmp_path`, and work on Linux **and Windows** (no `*` or `:`
+        in file names, no POSIX-only assumptions, no reliance on file mode bits or symlinks without a skip marker).
+        Regression tests for bugs should fail without the fix. Prefer small synthetic clips over bundled media files.
+    - path: ".github/workflows/**"
+      instructions: |
+        GitHub Actions security and reliability:
+        - Every `uses:` is pinned to a full 40-char commit SHA with a `# vX.Y.Z` comment (Dependabot updates both).
+        - Least privilege: top-level `permissions: contents: read`; grant `contents: write` etc. only on the single job that
+          needs it. No `pull_request_target` with checkout of untrusted code, no secrets in logs.
+        - No expression injection: never interpolate `${{ github.event.* }}`, `inputs.*` or branch/PR titles directly
+          into `run:` scripts - pass them through `env:` and quote them.
+        - Dependencies are installed with `pip install --require-hashes` from the lock files; add `timeout-minutes`.
+        - CI must keep covering Linux and Windows on Python 3.9, 3.12 and 3.13 (job names are required status checks of
+          the `main` ruleset: renaming a job or the matrix means updating that ruleset).
+    - path: "**/*.bat"
+      instructions: |
+        Windows batch files. They must keep CRLF line endings (`.gitattributes` marks them `-text`). Review for:
+        quoting of paths with spaces (`"%~dp0"`, `"%VPY%"`), `setlocal`, correct `errorlevel` checks after every step,
+        GUI-subsystem executables started with `start /wait` (cmd does not wait for them otherwise),
+        no unvalidated user input passed to commands, `--require-hashes` for every pip install, and a `pause` on failure
+        so the window does not vanish (honouring `NOPAUSE`).
+    - path: "requirements*.in"
+      instructions: |
+        Human-edited dependency sources. After any change here the matching hash-locked `requirements*.txt` files MUST be
+        regenerated with `python scripts/lock.py` (needs `uv`) and committed together; never hand-edit a lock file.
+        Keep `requirements.in` and `requirements-ce.in` (pygame-ce fallback) in sync. Prefer ranges, not exact pins, here.
+    - path: "scripts/**/*.py"
+      instructions: |
+        Maintenance scripts (lock generation, demo-clip generator). Must be reproducible, non-interactive, and must not
+        reach the network except through the documented tools (`uv` / `pip-compile`). Keep ruff-clean and Python 3.9 compatible.
+    - path: "**/*.md"
+      instructions: |
+        Documentation is English. Keep README claims truthful and in sync with the code (options, limits, shortcuts,
+        Python versions, CI matrix). Check relative links and image paths. License is GPL-3.0-or-later.
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 5
+    base_branches:
+      - main
+    ignore_title_keywords:
+      - WIP
+      - "[skip review]"
+    ignore_usernames:
+      - dependabot[bot] # dependency bumps are generated; CI is the gate for them
+
+  finishing_touches:
+    unit_tests:
+      enabled: true
+    simplify:
+      enabled: false
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: >-
+        Short, imperative, ideally Conventional Commits style (feat:, fix:, docs:, ci:, chore:, test:, refactor:).
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+    custom_checks:
+      - name: No shell injection
+        mode: error
+        instructions: |
+          Fail if the PR adds or changes code that runs an external program through a shell (`shell=True`, `os.system`,
+          `os.popen`, `subprocess` with a single concatenated string) or builds a command line by string-formatting
+          user-controlled values (file names, presets, text fields). Pass if all subprocess calls use argument lists
+          and no shell, or the PR does not touch process execution.
+      - name: Lock files match sources
+        mode: warning
+        instructions: |
+          If the PR changes any `requirements*.in` file it must also change the corresponding `requirements*.txt`
+          lock files (and they must still contain `--hash=sha256:` entries). Pass if no `.in` file changed, or both
+          changed together. Warn if a `.txt` lock file changed without a matching `.in` change (unless it is a
+          Dependabot/`scripts/lock.py --upgrade` refresh).
+      - name: Actions pinned and least-privilege
+        mode: warning
+        instructions: |
+          For changed files under `.github/workflows/`: every `uses:` must reference a full 40-character commit SHA
+          (with a version comment), the workflow must declare a restrictive top-level `permissions:` block, and no
+          `${{ ... }}` expression with untrusted event data may be interpolated directly into a `run:` script.
+
+  tools:
+    ruff:
+      enabled: true
+      config_file: pyproject.toml
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true # GitHub Actions security audit (template injection, excessive permissions, unpinned actions)
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    github-checks:
+      enabled: true
+    semgrep:
+      enabled: true
+    # Not applicable / duplicated by other tools:
+    shellcheck:
+      enabled: false # no shell scripts in the repo (only Windows .bat files)
+    pylint:
+      enabled: false # ruff already covers the project's lint rules
+    flake8:
+      enabled: false
+    trufflehog:
+      enabled: false # gitleaks already scans for secrets
+    osvScanner:
+      enabled: false # lock files are excluded from review; Dependabot watches the dependencies
+    languagetool:
+      enabled: false # too noisy for technical English
+
+chat:
+  auto_reply: true
+  art: false
+
+knowledge_base:
+  opt_out: false
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - CONTRIBUTING.md
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  pull_requests:
+    scope: auto
