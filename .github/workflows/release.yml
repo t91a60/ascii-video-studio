@@ -29,8 +29,8 @@ jobs:
             requirements.txt
             requirements-build.txt
       - run: python -m pip install --require-hashes --upgrade -r requirements-pip.txt
-      - run: python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
-      - run: python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+      - run: "python -m pip install --require-hashes --only-binary=:all: -r requirements.txt"
+      - run: "python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt"
       - name: Build ascii_gui (onedir, windowed)
         run: >
           python -m PyInstaller --noconfirm --clean --onedir --windowed --name ascii_gui
