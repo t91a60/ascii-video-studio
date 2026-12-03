@@ -28,7 +28,9 @@ rem --onedir (a folder) because Qt is large: it starts much faster than a self-e
 "%VPY%" -m PyInstaller --noconfirm --clean --onedir --windowed --name ascii_gui --icon docs\ascii_gui.ico ^
     --add-data "asciigui\icon.png;asciigui" --collect-all imageio_ffmpeg ascii_gui.py
 if errorlevel 1 goto failed
-"dist\ascii_gui\ascii_gui.exe" --selftest
+rem ascii_gui.exe is a GUI-subsystem program: cmd does not wait for it (and errorlevel would stay 0) unless it is
+rem started with "start /wait", so the self-test result is only checked correctly this way.
+start "" /wait "dist\ascii_gui\ascii_gui.exe" --selftest
 if errorlevel 1 goto failed
 
 echo.
