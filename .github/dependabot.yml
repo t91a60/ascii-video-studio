@@ -11,6 +11,11 @@ updates:
       python-dependencies:
         patterns:
           - "*"
+    # pip 26.1+ requires Python >=3.10 and dropped 3.9, which we still support.
+    ignore:
+      - dependency-name: pip
+        versions:
+          - ">=26.1"
 
   - package-ecosystem: github-actions
     directory: /

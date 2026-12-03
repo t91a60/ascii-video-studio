@@ -1,3 +1,4 @@
 # pip itself, so installers can upgrade pip with --require-hashes.
 # Human-edited source — regenerate lock files with:  python scripts/lock.py
+# Cap is <26 because pip 26.1+ requires Python >=3.10; we still support 3.9.
 pip>=24.2,<26
