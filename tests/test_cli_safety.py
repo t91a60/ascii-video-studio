@@ -1,5 +1,7 @@
 """Regression tests for bad input: out-of-range options, odd folder names, unusable fonts and pictures."""
 
+import sys
+
 import pygame
 import pytest
 
@@ -32,7 +34,8 @@ def test_documented_extremes_are_still_accepted():
 
 
 def test_existing_frames_are_protected_even_when_folder_name_has_glob_characters(tmp_path):
-    folder = tmp_path / "fr[a]mes*"  # glob metacharacters used to hide existing frames from the check
+    # glob metacharacters used to hide existing frames from the check ('*' is illegal in Windows file names)
+    folder = tmp_path / ("fr[a]mes" if sys.platform == "win32" else "fr[a]mes*")
     folder.mkdir()
     precious = folder / "f_00000.png"
     precious.write_bytes(b"keep me")
