@@ -1,0 +1,8 @@
+* text=auto
+# Batch files are stored with CRLF in the repository itself (no conversion), so ZIP downloads work on Windows too.
+*.bat -text diff
+*.cmd -text diff
+*.png binary
+*.ico binary
+*.gif binary
+*.mp4 binary
