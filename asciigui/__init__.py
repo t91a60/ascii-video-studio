@@ -2,4 +2,4 @@
 
 APP_NAME = "ASCII Video Studio"
 APP_ID = "ascii-video-studio"
-__version__ = "3.0.0"
+__version__ = "1.0.1"

@@ -1,6 +1,6 @@
 [project]
 name = "ascii-video-studio"
-version = "1.0.0"
+version = "1.0.1"
 description = "Turn videos and GIFs into animated ASCII art — live preview GUI, presets, GIF/MP4 export"
 readme = "README.md"
 requires-python = ">=3.9"
