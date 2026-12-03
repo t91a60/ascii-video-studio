@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write a PyInstaller VERSIONINFO file from a release tag (e.g. v1.0.1 -> 1.0.1)."""
+"""Write a PyInstaller VERSIONINFO file from a release tag (e.g. v1.0.2 -> 1.0.2)."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def version_from_tag(tag: str) -> tuple[str, tuple[int, int, int, int]]:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--tag", required=True, help="Release tag, e.g. v1.0.1")
+    p.add_argument("--tag", required=True, help="Release tag, e.g. v1.0.2")
     p.add_argument("--output", default="file_version_info.txt")
     args = p.parse_args()
     version, filevers = version_from_tag(args.tag)

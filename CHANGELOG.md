@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-03
+
 ### Added
 - Optional Authenticode signing of the Windows release zip through SignPath Foundation (`release` workflow, artifact
   configuration in `.signpath/artifact-configuration.xml`). Until the SignPath secret and variables are set, the
@@ -61,6 +63,7 @@ First public release.
   (Python 3.9 / 3.12 / 3.13), 145 tests.
 - Manual release workflow that builds the Windows app (`ascii_gui.exe`) with PyInstaller.
 
-[Unreleased]: https://github.com/t91a60/ascii-video-studio/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/t91a60/ascii-video-studio/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/t91a60/ascii-video-studio/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/t91a60/ascii-video-studio/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/t91a60/ascii-video-studio/releases/tag/v1.0.0
