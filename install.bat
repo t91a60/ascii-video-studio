@@ -31,7 +31,7 @@ goto venv_ready
 
 :check_existing_venv
 rem An existing .venv can be broken, e.g. left over from a Python that is no longer installed.
-rem Run the probe with delayed expansion disabled, so an exclamation mark in the %TEMP% path is kept as-is.
+rem Run the probe with delayed expansion disabled, so an exclamation mark in the TEMP path is kept as-is.
 rem -S skips site/sitecustomize, so startup hooks cannot print before the marker.
 setlocal DisableDelayedExpansion
 set "VENV_FILE=%TEMP%\ascii-video-studio-venv-%RANDOM%%RANDOM%.txt"
@@ -101,7 +101,7 @@ rem and reports exactly that version. The output is captured through a temp file
 rem not depend on the exit code.
 :detect_python
 if defined PY exit /b 0
-rem Run the probe with delayed expansion disabled, so an exclamation mark in the %TEMP% path is kept as-is.
+rem Run the probe with delayed expansion disabled, so an exclamation mark in the TEMP path is kept as-is.
 rem -S skips site/sitecustomize, so startup hooks cannot print before the marker.
 setlocal DisableDelayedExpansion
 set "PYVER_FILE=%TEMP%\ascii-video-studio-pyver-%RANDOM%%RANDOM%.txt"
