@@ -10,7 +10,7 @@ if errorlevel 1 (
 )
 
 rem Do not trust the exit code here: the new Python Install Manager's "py" can exit with 0 for
-rem "py -3.13" even when 3.13 is not installed. Instead each candidate must print AVSPY<major>.<minor>
+rem "py -3.13" even when 3.13 is not installed. Instead each candidate must print AVSPY followed by the major and minor version numbers
 rem and that output must match the requested version exactly.
 set "PY="
 for %%V in (3.13 3.12 3.11) do call :detect_python %%V
