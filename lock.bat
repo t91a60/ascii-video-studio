@@ -35,10 +35,14 @@ rem and reports exactly that version. The output is captured through a temp file
 rem not depend on the exit code.
 :detect_python
 if defined PY exit /b 0
-set "PYVER_OUT="
+rem Run the probe with delayed expansion disabled, so an exclamation mark in the %TEMP% path is kept as-is.
+rem -S skips site/sitecustomize, so startup hooks cannot print before the marker.
+setlocal DisableDelayedExpansion
 set "PYVER_FILE=%TEMP%\ascii-video-studio-pyver-%RANDOM%%RANDOM%.txt"
-py -%1 -c "import sys; print(chr(65) + chr(86) + chr(83) + chr(80) + chr(89) + str(sys.version_info[0]) + chr(46) + str(sys.version_info[1]))" >"!PYVER_FILE!" 2>nul
-if exist "!PYVER_FILE!" set /p PYVER_OUT=<"!PYVER_FILE!"
-if exist "!PYVER_FILE!" del "!PYVER_FILE!" >nul 2>&1
-if /i "!PYVER_OUT!"=="AVSPY%1" set "PY=py -%1"
+set "PYVER_MATCH="
+py -%1 -S -c "import sys; print(chr(65) + chr(86) + chr(83) + chr(80) + chr(89) + str(sys.version_info[0]) + chr(46) + str(sys.version_info[1]))" >"%PYVER_FILE%" 2>nul
+if exist "%PYVER_FILE%" for /f "usebackq delims=" %%O in ("%PYVER_FILE%") do if /i "%%O"=="AVSPY%1" set "PYVER_MATCH=1"
+if exist "%PYVER_FILE%" del "%PYVER_FILE%" >nul 2>&1
+rem %PYVER_MATCH% is expanded while this line is parsed, before endlocal discards it.
+endlocal & if "%PYVER_MATCH%"=="1" set "PY=py -%1"
 exit /b 0

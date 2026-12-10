@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   with "The system cannot find the path specified". Each candidate (3.13, 3.12, 3.11) is now accepted only if it
   prints its own version. `install.bat` also stops with a clear message if the virtual environment was not
   created, or if an existing `.venv\Scripts\python.exe` does not run.
+- `install.bat` and `lock.bat`: the Python probes now run with `-S` and accept the marker on any output line, so a
+  `sitecustomize.py` that prints at startup no longer makes a working Python look missing or broken. The probe
+  output is captured with delayed expansion disabled, so a `!` in the `%TEMP%` path no longer breaks detection.
 
 ## [1.0.2] - 2026-12-03
 
