@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Fixed
+- `install.bat` and `lock.bat` no longer pick a Python version that is not installed. The new Python Install
+  Manager's `py` launcher can exit with code 0 for `py -3.13` even when 3.13 is missing (`[ERROR] No runtime installed that matches 3.13`), and `-m venv` could then exit with 0 without creating `.venv`, so pip failed
+  with "The system cannot find the path specified". Each candidate (3.13, 3.12, 3.11) is now accepted only if it
+  prints its own version. `install.bat` also stops with a clear message if the virtual environment was not
+  created, or if an existing `.venv\Scripts\python.exe` does not run.
+
 ## [1.0.2] - 2026-12-03
 
 ### Added

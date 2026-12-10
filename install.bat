@@ -9,13 +9,11 @@ if errorlevel 1 (
     goto failed
 )
 
+rem Do not trust the exit code here: the new Python Install Manager's "py" can exit with 0 for
+rem "py -3.13" even when 3.13 is not installed. Instead each candidate must print AVSPY<major>.<minor>
+rem and that output must match the requested version exactly.
 set "PY="
-for %%V in (3.13 3.12 3.11) do (
-    if "!PY!"=="" (
-        py -%%V -c "import sys" >nul 2>&1
-        if not errorlevel 1 set "PY=py -%%V"
-    )
-)
+for %%V in (3.13 3.12 3.11) do call :detect_python %%V
 if "!PY!"=="" (
     echo This project requires Python 3.11 or newer.
     echo The "py" launcher was found, but no Python 3.11, 3.12 or 3.13 is installed.
@@ -24,11 +22,33 @@ if "!PY!"=="" (
     goto failed
 )
 
-if not exist ".venv\Scripts\python.exe" (
-    echo Creating virtual environment in .venv with !PY! ...
-    !PY! -m venv .venv
-    if errorlevel 1 goto failed
-)
+if exist ".venv\Scripts\python.exe" goto check_existing_venv
+echo Creating virtual environment in .venv with !PY! ...
+!PY! -m venv .venv
+if errorlevel 1 goto failed
+if not exist ".venv\Scripts\python.exe" goto venv_not_created
+goto venv_ready
+
+:check_existing_venv
+rem An existing .venv can be broken, e.g. left over from a Python that is no longer installed.
+set "VENV_OUT="
+set "VENV_FILE=%TEMP%\ascii-video-studio-venv-%RANDOM%%RANDOM%.txt"
+".venv\Scripts\python.exe" -c "import sys; print(chr(65) + chr(86) + chr(83) + chr(80) + chr(89) + chr(79) + chr(75))" >"!VENV_FILE!" 2>nul
+if exist "!VENV_FILE!" set /p VENV_OUT=<"!VENV_FILE!"
+if exist "!VENV_FILE!" del "!VENV_FILE!" >nul 2>&1
+if /i "!VENV_OUT!"=="AVSPYOK" goto venv_ready
+echo The existing virtual environment in .venv is broken: .venv\Scripts\python.exe does not run.
+echo Delete the .venv folder and run install.bat again.
+goto failed
+
+:venv_not_created
+echo.
+echo The selected Python (!PY!) could not create a virtual environment: .venv\Scripts\python.exe is missing.
+echo Install Python 3.11 or newer from https://www.python.org/downloads/ or run: py install 3.13
+echo Then delete the .venv folder if it exists and run install.bat again.
+goto failed
+
+:venv_ready
 set "VPY=.venv\Scripts\python.exe"
 
 echo.
@@ -71,3 +91,16 @@ echo.
 echo Setup failed - see the error above.
 if not defined NOPAUSE pause
 exit /b 1
+
+rem %1 = candidate version, e.g. 3.13. Sets PY=py -%1 only if that interpreter really runs
+rem and reports exactly that version. The output is captured through a temp file, so this does
+rem not depend on the exit code.
+:detect_python
+if defined PY exit /b 0
+set "PYVER_OUT="
+set "PYVER_FILE=%TEMP%\ascii-video-studio-pyver-%RANDOM%%RANDOM%.txt"
+py -%1 -c "import sys; print(chr(65) + chr(86) + chr(83) + chr(80) + chr(89) + str(sys.version_info[0]) + chr(46) + str(sys.version_info[1]))" >"!PYVER_FILE!" 2>nul
+if exist "!PYVER_FILE!" set /p PYVER_OUT=<"!PYVER_FILE!"
+if exist "!PYVER_FILE!" del "!PYVER_FILE!" >nul 2>&1
+if /i "!PYVER_OUT!"=="AVSPY%1" set "PY=py -%1"
+exit /b 0
