@@ -2,4 +2,4 @@
 # Regenerate lock files with:  python scripts/lock.py
 -r requirements.in
 pytest>=7
-ruff>=0.5
+ruff>=0.17.7
