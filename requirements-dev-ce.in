@@ -1,5 +1,6 @@
 # Lint + tests, on top of the pygame-ce runtime. Human-edited source.
 # Regenerate lock files with:  python scripts/lock.py
 -r requirements-ce.in
+colorama>=0.4 ; sys_platform == 'win32'
 pytest>=7
-ruff>=0.5
+ruff>=0.17.7
